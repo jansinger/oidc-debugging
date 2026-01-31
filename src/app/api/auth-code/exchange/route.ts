@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { readConfig } from "@/lib/config-store";
+import { capturedFetch } from "@/lib/http-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -35,41 +36,19 @@ export async function POST(request: NextRequest) {
     body.client_secret = config.clientSecret;
   }
 
-  const requestInfo = {
-    method: "POST",
-    url: tokenUrl,
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(body).toString(),
-  };
-
-  try {
-    const res = await fetch(tokenUrl, {
+  const result = await capturedFetch(
+    tokenUrl,
+    {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams(body),
-    });
+    },
+    { maskBodySecrets: { client_secret: config.clientSecret } }
+  );
 
-    const responseBody = await res.text();
+  // Clean up PKCE cookies
+  cookieStore.delete("oidc_code_verifier");
+  cookieStore.delete("oidc_state");
 
-    // Clean up PKCE cookies
-    cookieStore.delete("oidc_code_verifier");
-    cookieStore.delete("oidc_state");
-
-    return NextResponse.json({
-      request: {
-        ...requestInfo,
-        // Mask the client secret in the displayed request
-        body: requestInfo.body.replace(
-          config.clientSecret,
-          "••••••••"
-        ),
-      },
-      response: { status: res.status, body: responseBody },
-    });
-  } catch (err) {
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: 0, body: String(err) },
-    });
-  }
+  return NextResponse.json(result);
 }

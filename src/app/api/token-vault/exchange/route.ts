@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readConfig } from "@/lib/config-store";
 import { getAuth0Client } from "@/lib/auth0-client";
+import { capturedFetch } from "@/lib/http-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -40,34 +41,20 @@ export async function POST(request: NextRequest) {
     connection,
   };
 
-  const requestInfo = {
-    method: "POST",
-    url: tokenUrl,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ...body,
-      client_secret: "••••••••",
-      subject_token: `${refreshToken.slice(0, 10)}...`,
-    }),
-  };
-
-  try {
-    const res = await fetch(tokenUrl, {
+  const result = await capturedFetch(
+    tokenUrl,
+    {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    },
+    {
+      maskBodySecrets: {
+        client_secret: config.clientSecret,
+        subject_token: refreshToken,
+      },
+    }
+  );
 
-    const responseBody = await res.text();
-
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: res.status, body: responseBody },
-    });
-  } catch (err) {
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: 0, body: String(err) },
-    });
-  }
+  return NextResponse.json(result);
 }

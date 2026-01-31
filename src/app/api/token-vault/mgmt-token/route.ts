@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readConfig } from "@/lib/config-store";
+import { capturedFetch } from "@/lib/http-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -22,30 +23,15 @@ export async function POST(request: NextRequest) {
     audience: `https://${config.domain}/api/v2/`,
   };
 
-  const requestInfo = {
-    method: "POST",
-    url: tokenUrl,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...body, client_secret: "••••••••" }),
-  };
-
-  try {
-    const res = await fetch(tokenUrl, {
+  const result = await capturedFetch(
+    tokenUrl,
+    {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    },
+    { maskBodySecrets: { client_secret: clientSecret } }
+  );
 
-    const responseBody = await res.text();
-
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: res.status, body: responseBody },
-    });
-  } catch (err) {
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: 0, body: String(err) },
-    });
-  }
+  return NextResponse.json(result);
 }

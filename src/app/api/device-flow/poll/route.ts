@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readConfig } from "@/lib/config-store";
+import { capturedFetch } from "@/lib/http-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -18,30 +19,11 @@ export async function POST(request: NextRequest) {
     client_id: config.clientId,
   });
 
-  const requestInfo = {
+  const result = await capturedFetch(tokenUrl, {
     method: "POST",
-    url: tokenUrl,
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: body.toString(),
-  };
+    body,
+  });
 
-  try {
-    const res = await fetch(tokenUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
-    });
-
-    const responseBody = await res.text();
-
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: res.status, body: responseBody },
-    });
-  } catch (err) {
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: 0, body: String(err) },
-    });
-  }
+  return NextResponse.json(result);
 }

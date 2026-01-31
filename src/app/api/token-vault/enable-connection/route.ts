@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readConfig } from "@/lib/config-store";
+import { capturedFetch } from "@/lib/http-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -17,36 +18,18 @@ export async function POST(request: NextRequest) {
   const url = `https://${config.domain}/api/v2/connections/${encodeURIComponent(connectionId)}`;
   const body = { connected_accounts: { active: true } };
 
-  const requestInfo = {
-    method: "PATCH",
+  const result = await capturedFetch(
     url,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${mgmtToken.slice(0, 10)}...`,
-    },
-    body: JSON.stringify(body),
-  };
-
-  try {
-    const res = await fetch(url, {
+    {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${mgmtToken}`,
       },
       body: JSON.stringify(body),
-    });
+    },
+    { truncateHeaders: ["Authorization"] }
+  );
 
-    const responseBody = await res.text();
-
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: res.status, body: responseBody },
-    });
-  } catch (err) {
-    return NextResponse.json({
-      request: requestInfo,
-      response: { status: 0, body: String(err) },
-    });
-  }
+  return NextResponse.json(result);
 }
