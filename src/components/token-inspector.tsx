@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CodeBlock } from "./code-block";
 import { Badge } from "@/components/ui/badge";
 
@@ -44,7 +45,17 @@ function formatPayload(payload: Record<string, unknown>): Record<string, unknown
   return result;
 }
 
+function isTokenExpired(payload: Record<string, unknown>): boolean {
+  if (typeof payload.exp !== "number") return false;
+  return payload.exp * 1000 < Date.now();
+}
+
 export function TokenInspector({ token, label }: Props) {
+  const [expired] = useState(() => {
+    const decoded = decodeJWTClient(token);
+    return decoded ? isTokenExpired(decoded.payload) : false;
+  });
+
   if (!token) {
     return <p className="text-sm text-muted-foreground">No token available</p>;
   }
@@ -61,17 +72,13 @@ export function TokenInspector({ token, label }: Props) {
     );
   }
 
-  const isExpired =
-    typeof decoded.payload.exp === "number" &&
-    decoded.payload.exp * 1000 < Date.now();
-
   return (
     <div className="space-y-3">
       {label && (
         <div className="flex items-center gap-2">
           <p className="text-sm font-medium">{label}</p>
-          {isExpired && <Badge variant="destructive">Expired</Badge>}
-          {!isExpired && typeof decoded.payload.exp === "number" && (
+          {expired && <Badge variant="destructive">Expired</Badge>}
+          {!expired && typeof decoded.payload.exp === "number" && (
             <Badge variant="secondary">Valid</Badge>
           )}
         </div>

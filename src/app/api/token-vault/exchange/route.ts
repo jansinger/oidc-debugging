@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { readConfig } from "@/lib/config-store";
 import { getAuth0Client } from "@/lib/auth0-client";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: NextRequest) {
   const config = readConfig();
   if (!config) {

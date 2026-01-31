@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { readConfig } from "@/lib/config-store";
+
+export const dynamic = "force-dynamic";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -20,7 +23,7 @@ export async function GET(request: NextRequest) {
   const cookieStore = await cookies();
   cookieStore.set("oidc_callback_params", JSON.stringify(callbackParams), {
     httpOnly: false, // readable by client
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     maxAge: 300,
     path: "/",

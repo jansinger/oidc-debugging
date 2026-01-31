@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readConfig } from "@/lib/config-store";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: NextRequest) {
   const config = readConfig();
   if (!config) {
@@ -25,7 +27,7 @@ export async function POST(request: NextRequest) {
     method: "POST",
     url: tokenUrl,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, client_secret: "••••••••" }),
   };
 
   try {

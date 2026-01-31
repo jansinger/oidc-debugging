@@ -6,6 +6,10 @@ import {
   generateState,
 } from "@/lib/auth0";
 
+export const dynamic = "force-dynamic";
+
+const isProduction = process.env.NODE_ENV === "production";
+
 export async function POST(request: NextRequest) {
   const { scope, audience, connection, prompt } = (await request.json()) as {
     scope?: string;
@@ -32,14 +36,14 @@ export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
   cookieStore.set("oidc_code_verifier", codeVerifier, {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     maxAge: 300,
     path: "/",
   });
   cookieStore.set("oidc_state", state, {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     maxAge: 300,
     path: "/",

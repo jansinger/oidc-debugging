@@ -38,6 +38,7 @@ export default function ConfigPage() {
 
   useEffect(() => {
     if (config) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing form from async localStorage hydration
       setForm(config);
     }
   }, [config]);
@@ -50,7 +51,10 @@ export default function ConfigPage() {
 
   if (loading) return <p className="text-muted-foreground">Loading...</p>;
 
-  const callbackUrl = `${APP_BASE_URL}/api/auth-code/callback`;
+  const authCodeCallbackUrl = `${APP_BASE_URL}/api/auth-code/callback`;
+  const sdkCallbackUrl = `${APP_BASE_URL}/auth/callback`;
+  const tokenVaultReturnUrl = `${APP_BASE_URL}/flows/token-vault`;
+  const allCallbackUrls = `${authCodeCallbackUrl}, ${sdkCallbackUrl}, ${tokenVaultReturnUrl}`;
   const logoutUrl = APP_BASE_URL;
 
   return (
@@ -164,7 +168,10 @@ export default function ConfigPage() {
                   <Label className="text-xs text-muted-foreground">
                     Allowed Callback URLs
                   </Label>
-                  <CodeBlock content={callbackUrl} title="Callback URL" />
+                  <CodeBlock content={allCallbackUrls} title="Callback URLs" />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Auth Code flow ({authCodeCallbackUrl}), Token Vault SDK login ({sdkCallbackUrl}), and Connected Accounts return ({tokenVaultReturnUrl})
+                  </p>
                 </div>
                 <div>
                   <Label className="text-xs text-muted-foreground">

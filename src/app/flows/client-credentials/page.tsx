@@ -15,7 +15,7 @@ import {
 import { HttpRequestDisplay } from "@/components/http-request-display";
 import { HttpResponseDisplay } from "@/components/http-response-display";
 import { TokenInspector } from "@/components/token-inspector";
-import { Separator } from "@/components/ui/separator";
+
 import Link from "next/link";
 
 export default function ClientCredentialsPage() {

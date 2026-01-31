@@ -15,6 +15,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select as ShadSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { HttpRequestDisplay } from "@/components/http-request-display";
 import { HttpResponseDisplay } from "@/components/http-response-display";
 import { TokenInspector } from "@/components/token-inspector";
@@ -307,7 +314,6 @@ function TokenVaultContent() {
         });
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, config]);
 
   if (!isConfigured) {
@@ -1062,11 +1068,9 @@ function TokenVaultContent() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Connection</Label>
-              <select
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+              <ShadSelect
                 value={selectedConnection}
-                onChange={(e) => {
-                  const conn = e.target.value;
+                onValueChange={(conn) => {
                   setSelectedConnection(conn);
                   const strategy = connections.find((c) => c.name === conn)?.strategy || conn;
                   const required = (SCOPE_PRESETS[strategy] || []).filter((p) => p.required).map((p) => p.scope);
@@ -1074,19 +1078,23 @@ function TokenVaultContent() {
                 }}
                 disabled={!session}
               >
-                <option value="">Select a connection...</option>
-                {connections.length > 0
-                  ? connections.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name} ({c.strategy})
-                      </option>
-                    ))
-                  : Object.keys(SCOPE_PRESETS).map((strategy) => (
-                      <option key={strategy} value={strategy}>
-                        {strategy}
-                      </option>
-                    ))}
-              </select>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select a connection..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {connections.length > 0
+                    ? connections.map((c) => (
+                        <SelectItem key={c.id} value={c.name}>
+                          {c.name} ({c.strategy})
+                        </SelectItem>
+                      ))
+                    : Object.keys(SCOPE_PRESETS).map((strategy) => (
+                        <SelectItem key={strategy} value={strategy}>
+                          {strategy}
+                        </SelectItem>
+                      ))}
+                </SelectContent>
+              </ShadSelect>
             </div>
 
             {/* Scope presets based on selected connection's strategy */}
@@ -1184,25 +1192,28 @@ function TokenVaultContent() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label>Connection</Label>
-            <select
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+            <ShadSelect
               value={exchangeConnection}
-              onChange={(e) => setExchangeConnection(e.target.value)}
+              onValueChange={setExchangeConnection}
               disabled={!session}
             >
-              <option value="">Select a connection...</option>
-              {connections.length > 0
-                ? connections.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name} ({c.strategy})
-                    </option>
-                  ))
-                : Object.keys(SCOPE_PRESETS).map((strategy) => (
-                    <option key={strategy} value={strategy}>
-                      {strategy}
-                    </option>
-                  ))}
-            </select>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a connection..." />
+              </SelectTrigger>
+              <SelectContent>
+                {connections.length > 0
+                  ? connections.map((c) => (
+                      <SelectItem key={c.id} value={c.name}>
+                        {c.name} ({c.strategy})
+                      </SelectItem>
+                    ))
+                  : Object.keys(SCOPE_PRESETS).map((strategy) => (
+                      <SelectItem key={strategy} value={strategy}>
+                        {strategy}
+                      </SelectItem>
+                    ))}
+              </SelectContent>
+            </ShadSelect>
           </div>
           <Button
             onClick={handleTokenExchange}

@@ -23,7 +23,7 @@ export function CodeBlock({ content, title }: CodeBlockProps) {
       {title && (
         <div className="flex items-center justify-between border-b px-3 py-1.5 text-xs text-muted-foreground">
           <span>{title}</span>
-          <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={copy}>
+          <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={copy} aria-label="Copy code to clipboard">
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
@@ -34,6 +34,7 @@ export function CodeBlock({ content, title }: CodeBlockProps) {
           size="sm"
           className="absolute right-1 top-1 h-6 text-xs"
           onClick={copy}
+          aria-label="Copy code to clipboard"
         >
           {copied ? "Copied" : "Copy"}
         </Button>

@@ -13,6 +13,7 @@ export function useConfig() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrating from localStorage is intentional
         setConfig(JSON.parse(stored));
       } catch {
         // ignore
