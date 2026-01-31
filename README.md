@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OIDC Debugging Tool
 
-## Getting Started
+An interactive OIDC/OAuth2 debugging and educational tool built with Next.js. Configure Auth0 settings dynamically and step through OAuth2/OIDC flows, inspecting every HTTP request and response along the way.
 
-First, run the development server:
+## Flows
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Auth Code + PKCE** - Step through the full Authorization Code flow with PKCE, inspecting each redirect, callback, and token exchange
+- **Client Credentials** - Execute a machine-to-machine token request and inspect the request/response
+- **Device Flow** - Walk through the Device Authorization Grant with polling
+- **Token Vault** - Explore Auth0 Federated Credentials / Token Vault connections using the Auth0 SDK
+- **JWT Inspector** - Paste any JWT to decode and inspect its header, payload, and signature
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Copy the environment example and configure it:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Edit `.env.local` and set `AUTH0_SECRET` (generate with `openssl rand -hex 32`) and `APP_BASE_URL`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Start the dev server:
 
-## Deploy on Vercel
+   ```bash
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. Open [http://localhost:3000](http://localhost:3000) and configure your Auth0 domain, client ID, and client secret on the **Config** page.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tech Stack
+
+- Next.js 16 (App Router, Turbopack)
+- TypeScript
+- Tailwind CSS v4 + shadcn/ui
+- @auth0/nextjs-auth0
